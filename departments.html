@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Hospital Departments Tree{% endblock %}
+{% block content %}
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Add New Department</h3>
+            <span class="ds-pill">Insert Tree Node</span>
+        </div>
+        <form action="/add_department" method="POST">
+            <label>Department ID</label>
+            <input type="text" name="dept_id" placeholder="e.g., DEPT06" required>
+            <label>Department Name</label>
+            <input type="text" name="dept_name" placeholder="e.g., Skin Care (Dermatology)" required>
+            <label>Hospital Floor / Wing Location</label>
+            <input type="text" name="floor" placeholder="e.g., 3rd Floor - Wing A" required>
+            <button type="submit">Add Department</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ tree.name }} ({{ tree.subtitle }})</h3>
+            <span class="ds-pill">General Tree Hierarchy</span>
+        </div>
+        {% for dept in tree.children %}
+        <div class="tree-dept">
+            <strong>Department: {{ dept.name }}</strong> <small style="color:#0369a1;">({{ dept.subtitle }})</small>
+            {% for doc in dept.children %}
+            <div class="tree-leaf">Doctor: <strong>{{ doc.name }}</strong> — {{ doc.subtitle }}</div>
+            {% else %}
+            <div class="tree-leaf" style="color:#64748b;">No doctors assigned to this department yet.</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

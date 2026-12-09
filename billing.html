@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Patient Billing & Receipts{% endblock %}
+{% block content %}
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Create New Patient Bill</h3>
+            <span class="ds-pill">SQLite Billing Ledger</span>
+        </div>
+        <form action="/create_bill" method="POST">
+            <label>Registered Patient ID</label>
+            <input type="text" name="p_id" placeholder="e.g., P101" required>
+            <label>Consulting Doctor (Auto-adds Doctor Fee)</label>
+            <select name="d_id" required>
+                {% for d in doctors %}
+                <option value="{{ d.d_id }}">{{ d.name }} — ₹{{ d.fee }}</option>
+                {% endfor %}
+            </select>
+            <label>Medicine Charges (₹)</label>
+            <input type="number" name="medicine_fee" value="0" min="0" required>
+            <label>Ward Bed / Room Charges (₹)</label>
+            <input type="number" name="room_fee" value="0" min="0" required>
+            <button type="submit" class="btn-green">Generate Paid Receipt</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Paid Receipts History</h3>
+            <span class="ds-pill">Total Collection: ₹{{ total_revenue }}</span>
+        </div>
+        <table>
+            <tr><th>Receipt #</th><th>Patient</th><th>Doctor</th><th>Charges</th><th>Total Paid</th></tr>
+            {% for b in bills %}
+            <tr>
+                <td><strong>REC-{{ b.bill_id }}</strong><br><small>{{ b.date_time }}</small></td>
+                <td>{{ b.p_name }} ({{ b.p_id }})</td>
+                <td>{{ b.doc_name }}</td>
+                <td>Doc: ₹{{ b.doc_fee }} | Med: ₹{{ b.medicine_fee }} | Bed: ₹{{ b.room_fee }}</td>
+                <td style="color:#0d9488; font-weight:bold;">₹{{ b.total_amount }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No receipts generated yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

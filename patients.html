@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Patient Details & Admission{% endblock %}
+{% block content %}
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ 'Update Patient: ' ~ edit_patient.p_id if edit_patient else 'Add New Patient' }}</h3>
+            <span class="ds-pill">Singly Linked List</span>
+        </div>
+        <form action="{{ '/update_patient' if edit_patient else '/add_patient' }}" method="POST">
+            <label>Patient ID</label>
+            <input type="text" name="p_id" value="{{ edit_patient.p_id if edit_patient else '' }}" placeholder="Leave blank to generate automatically" {{ 'readonly' if edit_patient else '' }}>
+            {% if not edit_patient %}<small>Patient ID will be generated automatically if left blank.</small>{% endif %}
+            <label>Patient Full Name</label>
+            <input type="text" name="name" value="{{ edit_patient.name if edit_patient else '' }}" placeholder="e.g., Ravi Kumar" pattern="[A-Za-z][A-Za-z .'-]*" maxlength="80" title="Use letters and spaces only" required>
+            <label>Age</label>
+            <input type="number" name="age" value="{{ edit_patient.age if edit_patient else '' }}" min="0" max="120" step="1" required>
+            <label>Gender</label>
+            <select name="gender" required>
+                <option {{ 'selected' if edit_patient and edit_patient.gender=='Male' else '' }}>Male</option>
+                <option {{ 'selected' if edit_patient and edit_patient.gender=='Female' else '' }}>Female</option>
+                <option {{ 'selected' if edit_patient and edit_patient.gender=='Other' else '' }}>Other</option>
+            </select>
+            <label>Phone Number</label>
+            <input type="text" name="phone" value="{{ edit_patient.phone if edit_patient else '' }}" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" title="Enter a 10-digit Indian mobile number" required>
+            <label>Health Issue / Symptoms</label>
+            <input type="text" name="issue" value="{{ edit_patient.issue if edit_patient else '' }}" placeholder="e.g., Fever, Chest Pain" maxlength="200" required>
+            <label>Does Patient Need a Ward Bed?</label>
+            <select name="admit">
+                <option value="no" {{ 'selected' if edit_patient and not edit_patient.bed_no else '' }}>No (Regular Checkup Only)</option>
+                <option value="yes" {{ 'selected' if edit_patient and edit_patient.bed_no else '' }}>Yes (Assign a Ward Bed)</option>
+            </select>
+            <button type="submit">{{ 'Update Patient Details' if edit_patient else 'Save Patient Details' }}</button>
+            {% if edit_patient %}
+                <a href="/patients" class="btn btn-danger" style="margin-left:8px; padding:11px 16px; font-size:14px;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3>Find Patient by ID</h3>
+                <span class="ds-pill">Linked List Search</span>
+            </div>
+            <form method="POST" style="display:flex; gap:10px;">
+                <input type="text" name="search_id" placeholder="Enter Patient ID (e.g., P101)" style="margin:0;" required>
+                <button type="submit">Search</button>
+            </form>
+            {% if search_result == "NOT_FOUND" %}
+                <p style="color:#dc2626; margin-top:12px; font-weight:600;">No patient found with that ID.</p>
+            {% elif search_result %}
+                <div class="alert-success" style="margin-top:12px; margin-bottom:0;">
+                    Found: {{ search_result.name }} ({{ search_result.age }}/{{ search_result.gender }}) — Phone: {{ search_result.phone }} | Issue: {{ search_result.issue }} | Bed: {{ 'Bed #' ~ search_result.bed_no if search_result.bed_no else 'No Bed' }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>Registered Patients List</h3></div>
+            <table>
+                <tr><th>ID</th><th>Name</th><th>Issue</th><th>Ward Bed</th><th>Actions</th></tr>
+                {% for p in patients %}
+                <tr>
+                    <td><strong>{{ p.p_id }}</strong></td>
+                    <td>{{ p.name }} ({{ p.age }}/{{ p.gender }})</td>
+                    <td>{{ p.issue }}</td>
+                    <td>{{ 'Bed #' ~ p.bed_no if p.bed_no else 'No Bed' }}</td>
+                    <td>
+                        <a href="/patients?edit_id={{ p.p_id }}" class="btn" style="padding:6px 10px; font-size:12px;">Edit</a>
+                        <a href="/discharge/{{ p.p_id }}" class="btn btn-danger">Discharge</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No patients registered yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

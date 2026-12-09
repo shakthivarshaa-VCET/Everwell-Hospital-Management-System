@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Patient Medical History{% endblock %}
+{% block content %}
+<div class="card">
+ <div class="card-header"><h3>Find a patient's complete visit history</h3><span class="ds-pill">Read-only clinical timeline</span></div>
+ <p>Medical history is created automatically when a doctor saves a consultation from a checked-in appointment. You do not need to enter the same visit twice.</p>
+ <form method="GET" action="{{ url_for('medical_history') }}" class="search-row"><input type="text" name="search" value="{{ search }}" placeholder="Patient ID or registered phone number" required><button type="submit">Search patient</button></form>
+</div>
+{% if selected_patient %}
+<div class="card">
+ <div class="card-header"><h3>{{ selected_patient.name }} · {{ selected_patient.p_id }}</h3><span class="ds-pill">Patient profile</span></div>
+ <div class="summary-grid"><div><small>Age</small><strong>{{ selected_patient.age }}</strong></div><div><small>Gender</small><strong>{{ selected_patient.gender }}</strong></div><div><small>Phone</small><strong>{{ selected_patient.phone }}</strong></div><div><small>Registered issue</small><strong>{{ selected_patient.issue }}</strong></div></div>
+ <h3>Visit timeline</h3>
+ {% for r in records %}<div class="visit-record"><div class="visit-heading"><strong>Visit {{ loop.revindex }} · {{ r.visit_date }}{% if r.appointment_time %} at {{ r.appointment_time }}{% endif %}</strong><span>{{ r.doctor_name }}</span></div><p><b>Diagnosis:</b> {{ r.diagnosis }}</p><p><b>Symptoms:</b> {{ r.symptoms or 'Not recorded' }}</p><p><b>Medicines:</b> {{ r.medicines or 'Not recorded' }}</p><p><b>Treatment / Advice:</b> {{ r.treatment or 'Not recorded' }}</p></div>{% else %}<p>No consultations have been saved for this patient yet.</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

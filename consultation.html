@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Doctor Consultation{% endblock %}
+{% block content %}
+<div class="card">
+ <div class="card-header"><h3>Consultation · APT-{{ '%04d'|format(appointment.id) }}</h3><span class="ds-pill">Doctor workspace</span></div>
+ <div class="summary-grid">
+  <div><small>Patient</small><strong>{{ patient.name }} ({{ patient.p_id }})</strong></div><div><small>Age / Gender</small><strong>{{ patient.age }} / {{ patient.gender }}</strong></div>
+  <div><small>Doctor</small><strong>{{ appointment.doc_name }}</strong></div><div><small>Appointment</small><strong>{{ appointment.appointment_date }} · {{ appointment.appointment_time }}</strong></div>
+ </div>
+</div>
+{% if previous %}<div class="card"><h3>Previous medical visits</h3>{% for r in previous %}<div class="visit-record"><strong>{{ r.visit_date }} — {{ r.diagnosis }}</strong><p>Symptoms: {{ r.symptoms or 'Not recorded' }}</p><p>Medicines: {{ r.medicines or 'Not recorded' }}</p><p>Advice: {{ r.treatment or 'Not recorded' }}</p></div>{% endfor %}</div>{% endif %}
+<div class="card">
+ <div class="card-header"><h3>Record today's consultation</h3><span class="ds-pill">Creates a new history entry</span></div>
+ <form method="POST" class="form-grid">
+  <div class="full"><label>Diagnosis *</label><input name="diagnosis" placeholder="Doctor's diagnosis" required></div>
+  <div class="full"><label>Symptoms</label><textarea name="symptoms" rows="3" placeholder="Symptoms reported by patient"></textarea></div>
+  <div class="full"><label>Medicines prescribed</label><textarea name="medicines" rows="3" placeholder="Medicine, dosage and frequency"></textarea></div>
+  <div class="full"><label>Treatment / Advice</label><textarea name="treatment" rows="3" placeholder="Treatment plan and follow-up advice"></textarea></div>
+  <div class="full"><label>Internal doctor notes (optional)</label><textarea name="doctor_notes" rows="2"></textarea></div>
+  <div class="full"><button type="submit">Save consultation & complete appointment</button> <a class="btn btn-danger" href="{{ url_for('appointments') }}">Back to appointments</a></div>
+ </form>
+ <p class="hint">When saved, the appointment is marked Completed and a separate medical history record is automatically created. Earlier visits remain unchanged.</p>
+</div>
+{% endblock %}

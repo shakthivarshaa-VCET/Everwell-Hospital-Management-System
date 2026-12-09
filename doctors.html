@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Doctor Details & Timings{% endblock %}
+{% block content %}
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ 'Update Doctor: ' ~ edit_doctor.d_id if edit_doctor else 'Add New Doctor' }}</h3>
+            <span class="ds-pill">Doubly Linked List</span>
+        </div>
+        <form action="{{ '/update_doctor' if edit_doctor else '/add_doctor' }}" method="POST">
+            <label>Doctor ID</label>
+            <input type="text" name="d_id" value="{{ edit_doctor.d_id if edit_doctor else '' }}" placeholder="e.g., D05" {{ 'readonly' if edit_doctor else 'required' }}>
+            <label>Doctor Name</label>
+            <input type="text" name="name" value="{{ edit_doctor.name if edit_doctor else '' }}" placeholder="e.g., Dr. Kavitha" pattern="[A-Za-z][A-Za-z .'-]*" maxlength="80" required>
+            <label>Medical Department</label>
+            <select name="dept" required>
+                {% for dep in departments %}
+                <option value="{{ dep.dept_name }}" {{ 'selected' if edit_doctor and edit_doctor.dept==dep.dept_name else '' }}>
+                    {{ dep.dept_name }}
+                </option>
+                {% endfor %}
+            </select>
+            <label>Available Shift Timing</label>
+            <input type="text" name="timing" value="{{ edit_doctor.timing if edit_doctor else '' }}" placeholder="e.g., 10:00 AM - 02:00 PM" required>
+            <label>Consultation Fee (₹)</label>
+            <input type="number" name="fee" type="number" min="0" max="100000" step="1" value="{{ edit_doctor.fee if edit_doctor else 500 }}" required>
+            <button type="submit">{{ 'Update Doctor Details' if edit_doctor else 'Add Doctor' }}</button>
+            {% if edit_doctor %}
+                <a href="/doctors" class="btn btn-danger" style="margin-left:8px; padding:11px 16px; font-size:14px;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3>Search Doctor (by ID or Name)</h3>
+                <span class="ds-pill">Doubly Linked List Search</span>
+            </div>
+            <form method="POST" style="display:flex; gap:10px;">
+                <input type="text" name="search_doc" placeholder="Enter Doctor ID (e.g., D01) or Name" style="margin:0;" required>
+                <button type="submit">Search</button>
+            </form>
+            {% if search_result == "NOT_FOUND" %}
+                <p style="color:#dc2626; margin-top:12px; font-weight:600;">No doctor found matching that ID or Name.</p>
+            {% elif search_result %}
+                <div class="alert-success" style="margin-top:12px; margin-bottom:0;">
+                    Found: {{ search_result.name }} ({{ search_result.d_id }}) — {{ search_result.dept }} | Timing: {{ search_result.timing }} | Fee: ₹{{ search_result.fee }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>Hospital Doctors Roster</h3></div>
+            <table>
+                <tr><th>ID</th><th>Doctor Name</th><th>Department</th><th>Timing</th><th>Fee</th><th>Actions</th></tr>
+                {% for d in doctors %}
+                <tr>
+                    <td><strong>{{ d.d_id }}</strong></td>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.dept }}</td>
+                    <td>{{ d.timing }}</td>
+                    <td>₹{{ d.fee }}</td>
+                    <td>
+                        <a href="/doctors?edit_id={{ d.d_id }}" class="btn" style="padding:6px 10px; font-size:12px;">Edit</a>
+                        <a href="/delete_doctor/{{ d.d_id }}" class="btn btn-danger">Remove</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

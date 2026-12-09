@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Hospital Home Dashboard{% endblock %}
+{% block content %}
+<div class="kpi-grid">
+    <div class="kpi-card"><span>Total Patients</span><h2>{{ total_patients }}</h2></div>
+    <div class="kpi-card"><span>Available Doctors</span><h2>{{ total_doctors }}</h2></div>
+    <div class="kpi-card"><span>Free Ward Beds</span><h2>{{ free_beds }} / 8</h2></div>
+    <div class="kpi-card"><span>Waiting Appointments</span><h2>{{ waiting_count }}</h2></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Hospital Ward Beds (8 Beds Status)</h3>
+        <span class="ds-pill">Fixed Array (Size 8)</span>
+    </div>
+    <div class="bed-grid">
+        {% for bed in beds %}
+        <div class="bed-box {{ 'bed-used' if bed else 'bed-free' }}">
+            <strong>Bed #{{ loop.index }}</strong><br>
+            <span>{{ bed if bed else 'Available' }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Recent Admin Activity Log</h3>
+        <div>
+            <span class="ds-pill">Stack (Last-In, First-Out)</span>
+            <a href="/undo" class="btn btn-danger" style="margin-left:8px;">Undo Last Action</a>
+        </div>
+    </div>
+    <table>
+        <tr><th>Action</th><th>ID</th><th>Details</th></tr>
+        {% for item in stack[:6] %}
+        <tr>
+            <td><strong>{{ item.action_type }}</strong></td>
+            <td>{{ item.ref_id }}</td>
+            <td>{{ item.description }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No recent actions recorded yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

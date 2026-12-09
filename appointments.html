@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Appointments & Patient Check-in{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3>Book a new appointment</h3><span class="ds-pill">Reception desk</span></div>
+  <p>Register the patient first. Then select the doctor, date and exact appointment time. The system prevents the same doctor from being booked twice in one time slot.</p>
+  <form action="{{ url_for('book_appointment') }}" method="POST" class="form-grid">
+    <div><label>Patient</label><select name="p_id" required><option value="">Select registered patient</option>{% for p in patients %}<option value="{{ p.p_id }}">{{ p.p_id }} — {{ p.name }} ({{ p.phone }})</option>{% endfor %}</select></div>
+    <div><label>Doctor</label><select name="d_id" required><option value="">Select doctor</option>{% for d in doctors %}<option value="{{ d.d_id }}">{{ d.name }} — {{ d.dept }} (₹{{ d.fee }})</option>{% endfor %}</select></div>
+    <div><label>Appointment date</label><input type="date" name="appointment_date" min="{{ today }}" value="{{ today }}" required></div>
+    <div><label>Appointment time</label><input type="time" name="appointment_time" required></div>
+    <div><label>Priority</label><select name="priority"><option value="normal">Normal</option><option value="emergency">Emergency</option></select></div>
+    <div class="form-actions"><button type="submit">Confirm appointment</button></div>
+  </form>
+</div>
+<div class="card">
+ <div class="card-header"><h3>Appointment register</h3><span class="ds-pill">Live workflow</span></div>
+ <div class="table-wrap"><table><tr><th>Appt. ID</th><th>Patient</th><th>Doctor / Department</th><th>Date & time</th><th>Status</th><th>Next action</th></tr>
+ {% for a in appointments %}<tr>
+  <td><strong>APT-{{ '%04d'|format(a.id) }}</strong></td><td>{{ a.p_name }}<br><small>{{ a.p_id }} · {{ a.phone or '' }}</small></td>
+  <td>{{ a.doc_name }}<br><small>{{ a.dept }}</small></td><td>{{ a.appointment_date or 'Date not set' }}<br>{{ a.appointment_time or '' }}</td>
+  <td><span class="status-pill status-{{ a.status|lower }}">{{ a.status|replace('_',' ') }}</span></td>
+  <td class="action-cell">
+   {% if a.status == 'SCHEDULED' %}<form method="POST" action="{{ url_for('checkin_appointment', appointment_id=a.id) }}"><button class="btn btn-green" type="submit">Patient arrived / Check in</button></form><form method="POST" action="{{ url_for('cancel_appointment', appointment_id=a.id) }}"><button class="btn btn-danger" type="submit">Cancel</button></form>
+   {% elif a.status == 'CHECKED_IN' %}<a class="btn" href="{{ url_for('consultation', appointment_id=a.id) }}">Open consultation</a>
+   {% elif a.status == 'COMPLETED' %}<a class="btn" href="{{ url_for('medical_history', search=a.p_id) }}">View visit record</a>
+   {% else %}<small>No action</small>{% endif %}
+  </td>
+ </tr>{% else %}<tr><td colspan="6">No appointments yet. Book the first appointment above.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

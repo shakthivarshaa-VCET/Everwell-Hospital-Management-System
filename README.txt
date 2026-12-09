@@ -19,8 +19,8 @@ HOW TO RUN ON WINDOWS
       http://127.0.0.1:5000
 
 LOGIN
-Username: admin
-Password: admin123
+Demo login credentials are configured locally.
+Contact the project owner for access.
 
 NORMAL HOSPITAL WORKFLOW
 1. Departments: Add the hospital departments and floor/location.
